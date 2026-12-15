@@ -13,7 +13,9 @@ public final class TransferOperation: @unchecked Sendable, Identifiable {
         var snapshot = TransferSnapshot.empty
         var items: [ItemState] = []
         var plan: TransferPlan?
-        var planSession: ObjectIdentifier?
+        /// The session whose object IDs the items carry. Weak, so "the same session" can't be mistaken for a new
+        /// one that happens to be allocated where the old one was: once the old session is gone this is nil.
+        weak var planSession: AnyObject?
         var speed = SpeedEstimator()
         var userCancelled = false
         var isRunning = false
@@ -150,7 +152,7 @@ public final class TransferOperation: @unchecked Sendable, Identifiable {
                 }
                 state.withLock { s in
                     s.plan = plan
-                    s.planSession = ObjectIdentifier(session)
+                    s.planSession = session
                     s.items = plan.entries.map { ItemState(entry: $0, status: .pending, bytesTransferred: 0) }
                     s.snapshot.totalBytes = plan.totalBytes
                     s.snapshot.totalFiles = plan.fileCount
@@ -169,9 +171,9 @@ public final class TransferOperation: @unchecked Sendable, Identifiable {
         }
 
         // 3. After a reconnect, object IDs may have changed: find pending files again by path.
-        if state.withLock({ $0.planSession }) != ObjectIdentifier(session) {
+        if state.withLock({ $0.planSession !== session }) {
             await reresolvePendingItems(session: session, flag: flag)
-            state.withLock { $0.planSession = ObjectIdentifier(session) }
+            state.withLock { $0.planSession = session }
         }
 
         // 4. Free space preflight (files that already exist at the destination may be skipped, so they don't count).

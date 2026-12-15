@@ -7,6 +7,34 @@ set -euo pipefail
 source "$(dirname "$0")/config.sh"
 cd "$ROOT_DIR"
 
+# Removes every library search path (LC_RPATH) from a binary except ones relative to the app (@executable_path,
+# @loader_path) and /usr/lib/swift, and fails if any other is still there afterwards.
+# The paths themselves, whole: they may contain spaces.
+list_rpaths() {
+  otool -l "$1" | sed -n 's/^ *path \(.*\) (offset [0-9]*)$/\1/p' | sort -u
+}
+
+strip_dev_rpaths() {
+  local binary="$1" path left
+  # Listed into a variable first: piping otool straight into `grep -q` under `pipefail` reports failure when grep
+  # stops reading early, which would make a check like this pass by accident.
+  local all
+  all="$(list_rpaths "$binary")"
+  while IFS= read -r path; do
+    case "$path" in
+      ""|@*|/usr/lib/swift) ;;
+      *) install_name_tool -delete_rpath "$path" "$binary" ;;
+    esac
+  done <<< "$all"
+  all="$(list_rpaths "$binary")"
+  left="$(grep -v -e '^@' -e '^/usr/lib/swift$' <<< "$all" || true)"
+  if [[ -n "$left" ]]; then
+    echo "error: $binary still has a development library path (LC_RPATH):" >&2
+    echo "$left" | sed 's/^/  /' >&2
+    exit 1
+  fi
+}
+
 IDENTITY="${ZAPDROP_SIGN_IDENTITY:--}"
 MOCK="${ZAPDROP_MOCK_ONLY:-0}"
 APP="$DIST_DIR/$APP_NAME.app"
@@ -17,25 +45,28 @@ if [[ "$MOCK" != "1" && ! -f "$DEPS_PREFIX/lib/$LIBMTP_DYLIB" ]]; then
   "$ROOT_DIR/Scripts/build-deps.sh"
 fi
 
+# Where SwiftPM puts the product differs between toolchains, and newer ones use one folder for every architecture.
+# So ask for the path after each build, set that architecture's binary aside at once, and check it is the
+# architecture that was asked for: a leftover binary from somewhere else must never be packaged by mistake.
+slices="$(mktemp -d)"
+trap 'rm -rf "$slices"' EXIT
 binaries=()
 for arch in $ARCHS; do
   echo "==> swift build ($arch)"
   swift build -c release --triple "$arch-apple-macosx$MIN_MACOS" --product ZapdropApp
-  binaries+=("$ROOT_DIR/.build/$arch-apple-macosx/release/ZapdropApp")
+  built="$(swift build -c release --triple "$arch-apple-macosx$MIN_MACOS" --product ZapdropApp --show-bin-path)/ZapdropApp"
+  [[ -f "$built" ]] || { echo "error: no ZapdropApp at $built" >&2; exit 1; }
+  [[ "$(lipo -archs "$built")" == "$arch" ]] || { echo "error: $built is $(lipo -archs "$built"), not $arch" >&2; exit 1; }
+  cp "$built" "$slices/ZapdropApp-$arch"
+  binaries+=("$slices/ZapdropApp-$arch")
 done
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
 lipo -create "${binaries[@]}" -output "$APP/Contents/MacOS/$APP_NAME"
-# Drop the development rpath to Vendor/ so the shipped app only looks inside its own bundle.
-install_name_tool -delete_rpath "$DEPS_PREFIX/lib" "$APP/Contents/MacOS/$APP_NAME" 2>/dev/null || true
-# …and make sure it's gone: a path into this machine's checkout must never ship.
-# Paths relative to the app (@executable_path, @loader_path) are fine; an absolute one is not.
-if otool -l "$APP/Contents/MacOS/$APP_NAME" | awk '/LC_RPATH/{getline; getline; print $2}' | grep -qv '^@'; then
-  echo "error: the app still has a build-machine library path (LC_RPATH):" >&2
-  otool -l "$APP/Contents/MacOS/$APP_NAME" | awk '/LC_RPATH/{getline; getline; print "  " $2}' >&2
-  exit 1
-fi
+# The shipped app may look for libraries only inside its own bundle and in the system's Swift. Development paths
+# (the Vendor prefix, Xcode's toolchain folder) are removed, then checked: none may be left.
+strip_dev_rpaths "$APP/Contents/MacOS/$APP_NAME"
 
 sed -e "s/\$(EXECUTABLE_NAME)/$APP_NAME/g" \
     -e "s/\$(PRODUCT_NAME)/$APP_NAME/g" \

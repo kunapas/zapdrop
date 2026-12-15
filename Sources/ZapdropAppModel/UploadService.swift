@@ -22,7 +22,7 @@ final class LocalFileSource: ByteSource {
 /// Copies files and folders from the Mac into a folder on the phone, one file at a time.
 ///
 /// It only ever adds. A file whose name is already taken on the phone is saved alongside as "name (1)"; a folder
-/// with the same name is merged into, by the same rule. Nothing on the phone is overwritten or deleted.
+/// with the same name is merged into, by the same rule. Copying never overwrites or deletes anything on the phone.
 @MainActor @Observable
 public final class UploadService {
     public struct Progress: Equatable, Sendable {

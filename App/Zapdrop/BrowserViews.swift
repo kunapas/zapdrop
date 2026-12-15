@@ -80,6 +80,15 @@ struct BrowserContainer: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 16)
         }
+        // Deleting always asks first, and says plainly that it's permanent.
+        .alert(DeleteWording.title(model.deleteRequest ?? []),
+               isPresented: Binding(get: { model.deleteRequest != nil }, set: { if !$0 { model.deleteRequest = nil } }),
+               presenting: model.deleteRequest) { items in
+            Button("Delete", role: .destructive) { Task { await model.deleteFromPhone(items) } }
+            Button("Cancel", role: .cancel) { model.deleteRequest = nil }
+        } message: { items in
+            Text(DeleteWording.message(items))
+        }
         // Drop files or folders from Finder to copy them into the folder being shown.
         .dropDestination(for: URL.self) { urls, _ in
             let files = urls.filter(\.isFileURL)
@@ -278,6 +287,25 @@ private struct DestinationCard: View {
     }
 }
 
+/// The words of the delete confirmation.
+enum DeleteWording {
+    static func title(_ items: [RemoteItem]) -> String {
+        if items.count == 1, let item = items.first { return "Delete “\(item.displayName)” from your phone?" }
+        return "Delete \(items.count) items from your phone?"
+    }
+
+    static func message(_ items: [RemoteItem]) -> String {
+        let folders = items.filter(\.isFolder).count
+        var text = "This can’t be undone. A phone has no Trash over USB, so "
+            + (items.count == 1 ? "it is" : "they are") + " removed for good."
+        if folders > 0 {
+            text += folders == 1 && items.count == 1 ? " The folder is deleted with everything inside it."
+                                                     : " Folders are deleted with everything inside them."
+        }
+        return text
+    }
+}
+
 /// "Paste" in the right-click menus: copies what was copied in Finder into the folder being shown.
 struct PasteToPhoneButton: View {
     let model: Model
@@ -398,7 +426,7 @@ private struct TipsPopover: View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 3) {
                 Text("Free up space on your phone").font(.headline)
-                Text("Zapdrop never deletes anything on your phone. Copy these files to your Mac first, then delete them on the phone.")
+                Text("Copy these files to your Mac first. Then right-click them and choose Delete from Phone, or delete them on the phone itself.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -476,7 +504,10 @@ struct FileTable: View {
                     }
                     Divider()
                 }
-                Button("Copy to Mac") { model.copySelection(items(ids)) }
+                Button("Copy to Destination") { model.copySelection(items(ids)) }
+                Divider()
+                Button("Delete from Phone…", role: .destructive) { model.requestDelete(items(ids)) }
+                    .disabled(!model.canDeleteFromPhone)
                 Divider()
             }
             // Also on empty space: paste what was copied in Finder into this folder.
@@ -539,9 +570,14 @@ struct FileGrid: View {
                                 Button("Quick Look") { model.preview.show(item) }
                             }
                             Divider()
-                            Button("Copy to Mac") {
+                            Button("Copy to Destination") {
                                 model.copySelection(browser.selection.contains(item.id) ? browser.selectedItems : [item])
                             }
+                            Divider()
+                            Button("Delete from Phone…", role: .destructive) {
+                                model.requestDelete(browser.selection.contains(item.id) ? browser.selectedItems : [item])
+                            }
+                            .disabled(!model.canDeleteFromPhone)
                             Divider()
                             PasteToPhoneButton(model: model)
                         }

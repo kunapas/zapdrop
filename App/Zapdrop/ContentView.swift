@@ -124,7 +124,7 @@ struct BrowserToolbar: ToolbarContent {
                 }
                 model.copySelection()
             } label: {
-                Label("Copy to Mac", systemImage: "square.and.arrow.down")
+                Label("Copy to Destination", systemImage: "square.and.arrow.down")
             }
             .disabled(!model.canCopy)
             .help("Copy the selected items to \(model.destination.destination?.lastPathComponent ?? "a folder on your Mac") (⇧⌘C)")

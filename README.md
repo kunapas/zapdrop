@@ -34,7 +34,7 @@ xattr -dr com.apple.quarantine /Applications/Zapdrop.app
 2. Unlock the phone, swipe down, tap the USB notification and choose **File transfer**
    (sometimes "File Transfer / Android Auto" or "MTP").
 3. Pick a storage area (Internal storage, SD card) at the top of the window and browse like Finder.
-4. Select files or folders, choose **Save To → Choose…**, then **Copy to Mac** (⇧⌘C).
+4. Select files or folders, choose **Save To → Choose…**, then **Copy to Destination** (⇧⌘C).
 5. Watch progress, speed and time remaining at the bottom. Cancel any time; finished files are kept.
 6. If something fails, use **Retry Failed** — only the failed files are copied again.
 
@@ -43,7 +43,9 @@ More:
 - **Drag to Finder**: drag files or folders onto the Desktop or a Finder window to copy them there.
 - **Copy to the phone**: drag files or folders from Finder into the window, copy them in Finder and paste
   (⌘V or right-click → Paste), or use **Copy to Phone** in the toolbar. Zapdrop only adds: a name that's already taken gets a number, and nothing on the phone is
-  overwritten or deleted. Files of 4 GB or more can't be sent.
+  overwritten. Files of 4 GB or more can't be sent.
+- **Delete from the phone**: right-click a file or folder and choose **Delete from Phone…**. Zapdrop asks first,
+  every time: a phone has no Trash over USB, so what you delete is gone for good.
 - **Phone details**: the top of the window shows the connected phone's storage, battery level and USB speed.
 - **Space tips**: folders with big videos, old camera photos, screenshots, installers and the like show a tip,
   with **Select These** so you can copy them before deleting them on the phone.

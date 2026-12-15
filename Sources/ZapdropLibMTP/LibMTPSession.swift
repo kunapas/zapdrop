@@ -253,6 +253,13 @@ final class LibMTPSession: DeviceSession, @unchecked Sendable {
         }
     }
 
+    func delete(_ item: RemoteItem) async throws {
+        try await call { dev in
+            let status = zapdrop_delete(dev, item.id)
+            guard status == ZAPDROP_OK else { throw self.error(for: status, device: dev, context: "delete") }
+        }
+    }
+
     func createFolder(named name: String, in location: RemoteLocation) async throws -> RemoteItem {
         try await call { dev in
             var id: UInt32 = 0

@@ -42,11 +42,11 @@ struct DeviceStatusView: View {
                 feature("folder.fill", .blue, "Browse your phone like a folder",
                         "Photos, videos, music and documents, in a list or as thumbnails.")
                 feature("arrow.left.arrow.right", .green, "Copy both ways, safely",
-                        "From phone to Mac and back. Nothing is ever overwritten or deleted on your phone.")
+                        "From phone to Mac and back. Nothing on your phone is ever overwritten, and nothing is deleted unless you ask.")
                 feature("eye.fill", .purple, "Look before you copy",
                         "Press Space to preview a file, or drag it straight into Finder.")
                 feature("cursorarrow.click.2", .orange, "One-click copy to your folder",
-                        "Pick a folder on your Mac once. After that, right-click anything and choose Copy to Mac.")
+                        "Pick a folder on your Mac once. After that, right-click anything and choose Copy to Destination.")
             }
             .frame(maxWidth: 440, alignment: .leading)
             // What's happening with the phone: the heading sits on an accent-coloured ribbon so it catches the eye;

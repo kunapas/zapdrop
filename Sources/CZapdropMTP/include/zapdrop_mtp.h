@@ -140,7 +140,8 @@ zapdrop_status zapdrop_download(zapdrop_device *dev, uint32_t object_id, uint64_
                             zapdrop_write_fn write, zapdrop_progress_fn progress, void *ctx);
 
 /* ---- Sending to the phone ------------------------------------------------------------------
- * The only calls that change anything on the phone. Both only add: nothing is overwritten or deleted. */
+ * These calls and zapdrop_delete are the only ones that change anything on the phone. These two only add:
+ * nothing is overwritten. */
 
 /* Fills `data` with up to `wanted` bytes and sets *got (0 only at the end). Return 0 to continue, 1 on error,
  * 2 to cancel. */
@@ -154,6 +155,10 @@ zapdrop_status zapdrop_upload(zapdrop_device *dev, uint32_t storage_id, uint32_t
 /* Creates a folder; parent_id 0xFFFFFFFF is the storage root. */
 zapdrop_status zapdrop_create_folder(zapdrop_device *dev, uint32_t storage_id, uint32_t parent_id, const char *name,
                                  uint32_t *new_id);
+
+/* Deletes one object from the phone, for good: MTP has no trash. A folder goes with everything in it. Only ever
+ * called for items the user picked and confirmed. */
+zapdrop_status zapdrop_delete(zapdrop_device *dev, uint32_t object_id);
 
 /* Device-generated thumbnail (usually JPEG). *data must be freed with zapdrop_free. */
 zapdrop_status zapdrop_thumbnail(zapdrop_device *dev, uint32_t object_id, unsigned char **data, uint32_t *size);

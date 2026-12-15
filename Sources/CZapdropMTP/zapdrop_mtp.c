@@ -555,6 +555,14 @@ zapdrop_status zapdrop_create_folder(zapdrop_device *dev, uint32_t storage_id, u
     return ZAPDROP_OK;
 }
 
+zapdrop_status zapdrop_delete(zapdrop_device *dev, uint32_t object_id) {
+    /* 0 and 0xFFFFFFFF name a storage's root, never an object: refuse rather than let a bad id reach the phone. */
+    if (object_id == 0 || object_id == 0xFFFFFFFFu) return ZAPDROP_ERR_GENERAL;
+    LIBMTP_Clear_Errorstack(dev->mtp);
+    if (LIBMTP_Delete_Object(dev->mtp, object_id) != 0) return take_errors(dev, ZAPDROP_ERR_GENERAL);
+    return ZAPDROP_OK;
+}
+
 zapdrop_status zapdrop_thumbnail(zapdrop_device *dev, uint32_t object_id, unsigned char **data, uint32_t *size) {
     *data = NULL;
     *size = 0;

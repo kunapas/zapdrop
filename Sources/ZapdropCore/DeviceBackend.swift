@@ -100,7 +100,7 @@ public protocol DeviceSession: AnyObject, Sendable {
     /// Battery charge in percent, or nil if the phone doesn't report it.
     func batteryPercent() async -> Int?
 
-    // Sending to the phone. These two only ever add: nothing on the phone is overwritten or deleted.
+    // Sending to the phone. These two only ever add: nothing on the phone is overwritten.
 
     /// Creates a folder and returns it.
     func createFolder(named name: String, in location: RemoteLocation) async throws -> RemoteItem
@@ -110,12 +110,20 @@ public protocol DeviceSession: AnyObject, Sendable {
     func upload(named name: String, size: UInt64, to location: RemoteLocation, from source: ByteSource,
                 progress: @escaping @Sendable (UInt64) -> Void) async throws -> RemoteItem
 
+    /// Deletes a file, or a folder with everything in it, from the phone. There is no trash on the phone side of
+    /// MTP: it is gone for good. Call it only for items the user picked and confirmed.
+    func delete(_ item: RemoteItem) async throws
+
     func close() async
 }
 
 public extension DeviceSession {
     /// Battery charge in percent, or nil if the phone doesn't say. Default: unknown.
     func batteryPercent() async -> Int? { nil }
+
+    func delete(_ item: RemoteItem) async throws {
+        throw ZapdropError.unsupportedDevice(detail: "deleting")
+    }
 
     /// Sessions that can't send to the phone say so.
     func createFolder(named name: String, in location: RemoteLocation) async throws -> RemoteItem {

@@ -175,6 +175,57 @@ public final class AppModel<Image: AnyObject> {
         }
     }
 
+    // MARK: - Delete from the phone
+
+    /// Items the user chose to delete and hasn't confirmed yet. The view shows the confirmation while this is set:
+    /// nothing is deleted without it.
+    public var deleteRequest: [RemoteItem]?
+    public private(set) var isDeleting = false
+
+    /// Not while anything is being copied either way: a copy must never lose its source from under it.
+    public var canDeleteFromPhone: Bool {
+        monitor.state.isReady && !isDeleting && !transfers.hasActiveTransfer && !uploads.isActive
+            && browser.storage?.isReadOnly != true
+    }
+
+    /// Asks to delete `items`; the confirmation comes next.
+    public func requestDelete(_ items: [RemoteItem]) {
+        guard canDeleteFromPhone, !items.isEmpty else { return }
+        deleteRequest = items
+    }
+
+    /// Deletes the confirmed items from the phone, one at a time. This can't be undone: phones have no trash over
+    /// USB. Stops at the first item the phone refuses for a reason that would stop the rest too.
+    public func deleteFromPhone(_ items: [RemoteItem]) async {
+        deleteRequest = nil
+        guard canDeleteFromPhone, let session = monitor.session, !items.isEmpty else { return }
+        isDeleting = true
+        var failed: [String] = []
+        var firstError: ZapdropError?
+        for item in items {
+            do {
+                try await session.delete(item)
+                browser.selection.remove(item.id)
+            } catch {
+                let mapped = (error as? ZapdropError) ?? .io(detail: "delete")
+                failed.append(item.displayName)
+                firstError = firstError ?? mapped
+                Log.warning("delete", "Item not deleted: \(mapped.logName)", item.name)
+                if case .deviceDisconnected = mapped { break }
+                if case .deviceLocked = mapped { break }
+            }
+        }
+        isDeleting = false
+        browser.reload()
+        if let firstError {
+            let mapped = ErrorMapper.map(firstError)
+            notice = UserFacingError(
+                title: failed.count == 1 ? "1 item wasn't deleted" : "\(failed.count) items weren't deleted",
+                message: ([mapped.message] + failed.prefix(5)).joined(separator: "\n"),
+                suggestions: mapped.suggestions, canRetry: false)
+        }
+    }
+
     // MARK: - Drag to Finder
 
     /// Removes the copies made for drags into Finder. Called when the phone goes away and when the app quits;

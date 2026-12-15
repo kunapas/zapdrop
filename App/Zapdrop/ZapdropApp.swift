@@ -75,7 +75,7 @@ struct ZapdropCommands: Commands {
             }
         }
         CommandGroup(after: .newItem) {
-            Button("Copy to Mac") { model.copySelection() }
+            Button("Copy to Destination") { model.copySelection() }
                 .keyboardShortcut("c", modifiers: [.command, .shift])
                 .disabled(!model.canCopy)
             Button("Choose Destination…") {

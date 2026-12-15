@@ -19,7 +19,7 @@ public struct AnalyzedFile: Sendable, Hashable, Identifiable {
 
 // MARK: - Tips
 
-/// One suggestion for freeing space. Zapdrop never deletes anything on the phone: tips say what to remove and
+/// One suggestion for freeing space. Zapdrop never deletes anything by itself: tips say what to remove and
 /// where, and list the files so they can be copied to the Mac first.
 public struct SpaceTip: Sendable, Identifiable {
     public enum Kind: String, Sendable, CaseIterable {

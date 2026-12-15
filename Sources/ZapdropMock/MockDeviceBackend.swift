@@ -38,6 +38,7 @@ public final class MockPhone: @unchecked Sendable {
         var openSessions = 0
         var downloadsStarted = 0
         var uploadsFinished = 0
+        var deletesFinished = 0
         var maxConcurrentOperations = 0
         var currentOperations = 0
         var batteryPercent: Int? = 82
@@ -118,6 +119,7 @@ public final class MockPhone: @unchecked Sendable {
     public var isConnected: Bool { state.current.connected }
     public var downloadsStarted: Int { state.current.downloadsStarted }
     public var uploadsFinished: Int { state.current.uploadsFinished }
+    public var deletesFinished: Int { state.current.deletesFinished }
     /// Highest number of overlapping operations seen — must stay 1 to model MTP correctly.
     public var maxConcurrentOperations: Int { state.current.maxConcurrentOperations }
     /// Sessions opened and not yet closed — anything above 1 after things settle is a leak.
@@ -280,6 +282,28 @@ final class MockSession: DeviceSession, @unchecked Sendable {
             }
             if let f = fault { throw f.error }
             return offset
+        }
+    }
+
+    func delete(_ item: RemoteItem) async throws {
+        try await operation {
+            try phone.state.withLock { s in
+                if s.locked { throw ZapdropError.deviceLocked }
+                guard s.nodes[item.id] != nil else { throw ZapdropError.sourceRemoved }
+                if let fault = s.faults[item.id] { throw fault.error }
+                // A folder goes with everything in it, as on a real phone.
+                var doomed: Set<ObjectID> = [item.id]
+                var grew = true
+                while grew {
+                    grew = false
+                    for node in s.nodes.values where doomed.contains(node.item.parentID) && !doomed.contains(node.item.id) {
+                        doomed.insert(node.item.id)
+                        grew = true
+                    }
+                }
+                for id in doomed { s.nodes.removeValue(forKey: id) }
+                s.deletesFinished += 1
+            }
         }
     }
 

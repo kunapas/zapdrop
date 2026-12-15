@@ -28,7 +28,7 @@
 
 ## Post-MVP (deliberately not in v1)
 
-- Delete/rename on phone (copying Mac → phone is built; it only adds, never overwrites).
+- Rename on phone (copying Mac → phone and confirmed deleting are built).
 - Drag from Zapdrop to Finder (needs file promises that survive multi-minute MTP reads; not reliable enough yet).
 - Video thumbnails, resuming partially downloaded files (`GetPartialObject64`), parallel devices.
 - Swap to mtp-rs or a native Swift MTP stack if libmtp proves limiting.

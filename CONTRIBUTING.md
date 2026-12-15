@@ -6,9 +6,10 @@ Thanks for helping. Zapdrop aims to be small, reliable, private and free forever
 - **No network code, telemetry, analytics, ads, accounts, licence checks or usage limits.** (The optional donation
   link just opens the browser.) PRs adding any
   of these will be closed.
-- **Zapdrop only ever adds to the phone.** It can copy files and folders to it, but never overwrites, renames or
-  deletes anything there: a name that's taken gets a number. Deleting or changing phone files needs a design
-  discussion first (open an issue).
+- **Zapdrop never changes the phone on its own.** Copying to the phone only adds: a name that's taken gets a
+  number, and nothing is overwritten or renamed. Deleting happens only for items the user picked and confirmed in
+  the "Delete from Phone" dialog, never as a side effect of anything else (no "move", no "delete after copy").
+  Any new way of changing phone files needs a design discussion first (open an issue).
 - **One MTP request at a time.** All libmtp calls go through `DeviceQueue.shared`. Don't add parallel device I/O.
 - **Only `Sources/CZapdropMTP` includes libmtp headers; only `Sources/ZapdropLibMTP` imports it.**
 - New dependencies need a strong reason and a licence compatible with MIT + LGPL dynamic linking.

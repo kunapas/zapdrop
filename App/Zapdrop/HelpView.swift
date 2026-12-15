@@ -30,8 +30,20 @@ struct HelpView: View {
                 }
 
                 HelpSection("Copy files to your Mac", systemImage: "square.and.arrow.down") {
-                    Text("Select files or folders, then click Copy to Mac, or drag them straight into a Finder window. Copies go to the Save To folder in the sidebar; click it to choose another.")
-                    Text("Files arrive under a temporary name and are renamed only once they're complete, so you never get a half-copied file. Nothing on the phone is changed or deleted.")
+                    Text("Select files or folders, then click Copy to Destination, or drag them straight into a Finder window. Copies go to the Save To folder shown at the top of the window; click Change… to choose another.")
+                    Text("Files arrive under a temporary name and are renamed only once they're complete, so you never get a half-copied file. Copying never changes or deletes anything on the phone.")
+                        .foregroundStyle(.secondary)
+                }
+
+                HelpSection("Copy files to your phone", systemImage: "square.and.arrow.up") {
+                    Text("Drag files or folders in from Finder, copy them in Finder and paste here (⌘V), or click Copy to Phone. They go into the phone folder you're looking at.")
+                    Text("Nothing on the phone is overwritten: if a name is taken, the new file gets a number.")
+                        .foregroundStyle(.secondary)
+                }
+
+                HelpSection("Delete from your phone", systemImage: "trash") {
+                    Text("Right-click a file or folder and choose Delete from Phone. Zapdrop always asks first.")
+                    Text("A phone has no Trash over USB: what you delete is gone for good. Copy it to your Mac first if you might want it.")
                         .foregroundStyle(.secondary)
                 }
 
@@ -46,7 +58,7 @@ struct HelpView: View {
                         ShortcutRow("⇧⌘↑", "Back to the top of the phone")
                         ShortcutRow("⌘1, ⌘2…", "Switch between phone storage and SD card")
                         ShortcutRow("Space or ⌘Y", "Quick Look")
-                        ShortcutRow("⇧⌘C", "Copy to Mac")
+                        ShortcutRow("⇧⌘C", "Copy to Destination")
                         ShortcutRow("⇧⌘D", "Choose where to save")
                         ShortcutRow("⌥⌘L", "Show the Save To folder in Finder")
                         ShortcutRow("⌘R", "Reload the folder")

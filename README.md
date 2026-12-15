@@ -10,7 +10,7 @@ Free, open source, private, and with no artificial limits.
 - No ADB, USB debugging, companion app or root on the phone — just "File transfer" mode.
 - Copies are written safely: to a temporary `.zapdroppart` file first, checked, then moved into place.
 
-> Status: **pre-release (0.1.0)**. The transfer engine, mock phone and libmtp bridge are built and tested
+> Status: **pre-release (0.2.0)**. The transfer engine, mock phone and libmtp bridge are built and tested
 > automatically. The macOS interface is built by CI; real-phone testing follows
 > [`docs/DEVICE_TEST_CHECKLIST.md`](docs/DEVICE_TEST_CHECKLIST.md). Please report phones that misbehave.
 

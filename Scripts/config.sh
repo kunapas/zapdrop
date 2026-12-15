@@ -4,8 +4,8 @@
 
 APP_NAME="Zapdrop"
 BUNDLE_ID="${ZAPDROP_BUNDLE_ID:-io.github.kunapas.Zapdrop}"
-APP_VERSION="0.1.0"
-APP_BUILD="1"
+APP_VERSION="0.2.0"
+APP_BUILD="2"
 MIN_MACOS="14.0"
 
 # Optional "Buy Me a Coffee" (or other donation) link, shown in the Zapdrop and Help menus and in About.
